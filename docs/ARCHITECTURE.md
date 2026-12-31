@@ -8,6 +8,10 @@ access and external integrations. The frontend talks to the backend only
 through a centralized API client.
 
 ```text
+Chrome extension (planned)
+  | explicit user action on the current application page
+  | local connection to the ApplyPilot API
+  v
 Browser
   |
   v
@@ -19,6 +23,14 @@ FastAPI backend (http://127.0.0.1:8000/api/v1)
   |-- Redis (redis-py)
   `-- Private resume storage (<project root>/storage/resumes)
 ```
+
+The planned Chrome extension will inspect and fill a career form only after
+the user invokes it. It will use the existing profile, employment, education,
+skills, and resume APIs. The extension will show proposed values for review,
+leave uncertain fields untouched, and never submit an application. Its local
+API connection and permission model must be designed before implementation;
+the current single-user API has no authentication and must not be exposed to
+untrusted origins.
 
 ## Frontend architecture
 

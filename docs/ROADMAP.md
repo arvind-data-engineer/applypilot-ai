@@ -1,4 +1,4 @@
-# Roadmap
+﻿# Roadmap
 
 ApplyPilot AI is planned in ten phases. Phase 1, Phase 2, Phase 3 and Phase 4
 are implemented in this repository.
@@ -9,10 +9,10 @@ are implemented in this repository.
 | 2 | User Profile and Resume Intelligence | Completed — see note below |
 | 3 | Job Discovery Engine | Completed — see note below |
 | 4 | Job Matching | Completed — see note below |
-| 5 | AI Provider Integration and Answer Generation | Pending |
-| 6 | Browser Automation and Form Filling | Pending |
-| 7 | Approval Workflow | Pending |
-| 8 | Application Submission and Tracking | Pending |
+| 5 | Application Answers | Pending |
+| 6 | Chrome Extension and Form Filling | Pending |
+| 7 | Fill Review and Approval | Pending |
+| 8 | Application Tracking | Pending |
 | 9 | Analytics, Notifications, and Hardening | Pending |
 | 10 | Production Hardening | Pending |
 
@@ -125,22 +125,33 @@ Completed scope:
 - Backend tests 231 total; frontend tests 79 total, type check and lint
   passed.
 
-## Phase 5 — AI Provider Integration and Answer Generation
+## Phase 5 - Application Answers
 
-Pending. Groq and OpenAI service implementations behind the provider
-abstraction, prompt management, and answer generation.
+Pending. Generate editable drafts for screening and application questions
+using verified profile, resume, and job context. Keep unknown facts blank and
+show the user the source for each suggested answer. Let the user save a
+verified answer for reuse.
 
-## Phase 6 — Browser Automation and Form Filling
+## Phase 6 - Chrome Extension and Form Filling
 
-Pending. Playwright browser automation and form filling on career portals.
+Pending. Build a user-triggered Chrome extension that connects to the local
+ApplyPilot backend and fills the application page the user is viewing. Start
+with common profile, work history, education, skills, and resume fields, then
+support multi-page forms by rescanning after the user advances each page.
+Show detected fields and proposed values before filling. Leave fields blank
+when the match is ambiguous or the profile has no verified value. Never click
+the final application submit button.
 
-## Phase 7 — Approval Workflow
+## Phase 7 - Fill Review and Approval
 
-Pending. Review and approval of generated answers and application actions.
+Pending. Let the user review, edit, skip, and approve field values before the
+extension writes them into the page. Clearly identify generated answers and
+require explicit user review for them.
 
-## Phase 8 — Application Submission and Tracking
+## Phase 8 - Application Tracking
 
-Pending. Controlled submission and application status tracking.
+Pending. Record applications and user-selected statuses. The user submits the
+application on the employer's site and confirms the result in ApplyPilot.
 
 ## Phase 9 — Analytics, Notifications, and Hardening
 

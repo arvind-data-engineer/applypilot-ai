@@ -15,10 +15,10 @@ are planned but have not been implemented.
 | Phase 2: Profile and resumes | Implemented | Profile and history CRUD, skills, resume upload, deterministic extraction, and user-reviewed profile suggestions |
 | Phase 3: Job discovery | Implemented | Manual jobs, public URL import, duplicate handling, search, saved jobs, statuses, and notes |
 | Phase 4: Job matching | Implemented | AI-assisted requirement extraction, deterministic match scoring, evidence, ranking, and configurable weights |
-| Phase 5: Answer generation | Planned | Generate tailored answers to application questions |
-| Phase 6: Browser automation | Planned | Form filling through supported browser workflows |
-| Phase 7: Approval workflow | Planned | Review and approve generated answers and actions |
-| Phase 8: Submission and tracking | Planned | Controlled application submission and status tracking |
+| Phase 5: Application answers | Planned | Draft answers from verified profile, resume, and job context |
+| Phase 6: Chrome extension | Planned | User-triggered form detection and fill on the current application page |
+| Phase 7: Fill review | Planned | Review, edit, skip, and approve values before filling fields |
+| Phase 8: Application tracking | Planned | Record user-confirmed applications and statuses |
 | Phase 9: Analytics and notifications | Planned | Application analytics, notifications, and additional hardening |
 | Phase 10: Production hardening | Planned | Deployment, security controls, and operational monitoring |
 
@@ -50,14 +50,18 @@ on a machine with Docker Desktop to close the database verification gap.
 
 1. Run the documented checks on a Docker-enabled machine: Compose config,
    container startup and health, migration upgrade, and backend readiness.
-2. Build Phase 5 answer generation with editable drafts and clear user review
+2. Design the extension's local API pairing and permission model. The current
+   local API has no authentication, so extension access must be restricted
+   before exposing profile data to browser pages.
+3. Build Phase 5 answer generation with editable drafts and clear user review
    before any answer is used in an application.
-3. Add authentication and authorization before exposing the app beyond the
+4. Build a user-triggered Chrome extension that fills supported fields across
+   multi-page forms and never submits the application.
+5. Add authentication and authorization before exposing the app beyond the
    local single-user setup.
-4. Add continuous integration for backend tests, frontend tests, type checks,
+6. Add continuous integration for backend tests, frontend tests, type checks,
    lint, and a production frontend build.
-5. Keep roadmap and setup copy aligned as phases are
-   completed.
+7. Keep roadmap and setup copy aligned as phases are completed.
 
 ## Scope and safety boundaries
 

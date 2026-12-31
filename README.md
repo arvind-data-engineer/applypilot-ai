@@ -254,5 +254,7 @@ Not implemented in Phase 2 and Phase 3:
   sites. URL import fetches only a single user-provided public page and does
   not bypass login, CAPTCHA, MFA, paywalls or anti-bot controls.
 - Browser automation, form filling, application submission, approval
-  workflow, application tracking, analytics, and email notifications. The
-  remaining sidebar entries are navigation shells only.
+  workflow, application tracking, analytics, and email notifications are not
+  implemented yet. The planned form-filling experience is a user-triggered
+  Chrome extension that fills reviewed fields and leaves final submission to
+  the user. The remaining sidebar entries are navigation shells only.
