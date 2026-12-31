@@ -1,0 +1,6 @@
+-r requirements.txt
+httpx==0.29.0
+pytest==9.2.0
+# Playwright is installed for future automation phases.
+# Browsers are not downloaded and no automation is implemented in Phase 1.
+playwright==1.66.1

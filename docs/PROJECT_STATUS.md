@@ -1,0 +1,74 @@
+# Project Status
+
+Status reviewed: 2026-12-31
+
+ApplyPilot AI is a local, single-user job application assistant. The repository
+contains working foundation, profile and resume, job discovery, and job
+matching features. Application answer generation and the application workflow
+are planned but have not been implemented.
+
+## Current status
+
+| Area | Status | What is present |
+| --- | --- | --- |
+| Phase 1: Foundation | Implemented | FastAPI, Next.js, database configuration, migrations, health checks, and local development setup |
+| Phase 2: Profile and resumes | Implemented | Profile and history CRUD, skills, resume upload, deterministic extraction, and user-reviewed profile suggestions |
+| Phase 3: Job discovery | Implemented | Manual jobs, public URL import, duplicate handling, search, saved jobs, statuses, and notes |
+| Phase 4: Job matching | Implemented | AI-assisted requirement extraction, deterministic match scoring, evidence, ranking, and configurable weights |
+| Phase 5: Answer generation | Planned | Generate tailored answers to application questions |
+| Phase 6: Browser automation | Planned | Form filling through supported browser workflows |
+| Phase 7: Approval workflow | Planned | Review and approve generated answers and actions |
+| Phase 8: Submission and tracking | Planned | Controlled application submission and status tracking |
+| Phase 9: Analytics and notifications | Planned | Application analytics, notifications, and additional hardening |
+| Phase 10: Production hardening | Planned | Deployment, security controls, and operational monitoring |
+
+The route shells for Applications, Approval Center, Analytics, and Settings do
+not represent implemented workflows.
+
+## Verification status and gaps
+
+The roadmap and setup notes record successful backend and frontend test runs,
+frontend type checking, and linting through Phase 4. Treat those as the latest
+documented results; they were not rerun as part of this status review.
+
+The following infrastructure checks remain open:
+
+- Docker Compose was not validated or started on the documented audit machine
+  because Docker Desktop was unavailable.
+- The Phase 4 migration was reviewed using Alembic offline SQL generation, but
+  it was not applied to a live database on that machine.
+- Live Groq and OpenAI calls were not performed; provider paths are covered by
+  mocked responses in the documented tests.
+
+Run the Compose and migration steps in [Development Setup](DEVELOPMENT_SETUP.md)
+on a machine with Docker Desktop to close the database verification gap.
+
+## Recommended next work
+
+1. Run the documented checks on a Docker-enabled machine: Compose config,
+   container startup and health, migration upgrade, and backend readiness.
+2. Fix the empty jobs list so it shows a useful empty state and does not report
+   page 0 of 0 with active pagination controls.
+3. Build Phase 5 answer generation with editable drafts and clear user review
+   before any answer is used in an application.
+4. Add authentication and authorization before exposing the app beyond the
+   local single-user setup.
+5. Add continuous integration for backend tests, frontend tests, type checks,
+   lint, and a production frontend build.
+6. Keep roadmap, setup, and placeholder-page copy aligned as phases are
+   completed.
+
+## Scope and safety boundaries
+
+- The current app is intended for local single-user use and has no account or
+  authorization system.
+- URL import fetches one user-provided public page. It does not automate or
+  bypass logins, CAPTCHA, MFA, paywalls, or anti-bot controls.
+- Resume extraction is deterministic and does not include OCR for scanned
+  documents.
+- Job matching uses an AI provider for requirement analysis and semantic
+  assessment. Final scoring is deterministic and explainable.
+- Application submission and browser automation are not implemented.
+
+See the [Roadmap](ROADMAP.md) for phase details and [Security](SECURITY.md) for
+the current security assumptions.
