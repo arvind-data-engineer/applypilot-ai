@@ -16,15 +16,16 @@ are planned but have not been implemented.
 | Phase 3: Job discovery | Implemented | Manual jobs, public URL import, duplicate handling, search, saved jobs, statuses, and notes |
 | Phase 4: Job matching | Implemented | AI-assisted requirement extraction, deterministic match scoring, evidence, ranking, and configurable weights |
 | Phase 5: Reusable answers | In progress | Save question-answer pairs locally and suggest them again on matching forms |
-| Phase 6: Chrome extension | MVP in progress | User-triggered form scan and reviewable profile filling on the current page |
+| Phase 6: Chrome extension | MVP in progress | User-triggered form scan, reviewable profile filling, reusable answer memory, and in-app setup guidance |
 | Phase 7: Fill review | Planned | Review, edit, skip, and approve values before filling fields |
 | Phase 8: Application tracking | Planned | Record user-confirmed applications and statuses |
 | Phase 9: Analytics and notifications | Planned | Application analytics, notifications, and additional hardening |
 | Phase 10: Production hardening | Planned | Deployment, security controls, and operational monitoring |
 
-Applications, Approval Center, and Settings remain navigation shells. Analytics
-now shows a live snapshot of job and matching data; application outcome trends
-still need the future application tracking workflow.
+Applications, Approval Center, and Settings remain navigation shells. The home
+dashboard guides profile and resume readiness and points users to the extension
+setup flow. Analytics shows a live snapshot of job and matching data;
+application outcome trends still need the future application tracking workflow.
 
 Recent maintenance: the jobs list now hides pagination when there are no
 results, and future-feature navigation shells use phase-neutral planned copy.

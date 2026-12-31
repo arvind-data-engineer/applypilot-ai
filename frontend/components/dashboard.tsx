@@ -8,10 +8,12 @@ import {
   BookOpenCheck,
   Bookmark,
   Briefcase,
+  Check,
   CheckCircle2,
   Database,
   FileText,
   Plus,
+  Puzzle,
   RefreshCw,
   Server,
   Target,
@@ -30,11 +32,14 @@ import {
 } from "@/components/ui/card";
 import {
   getMatchingDashboard,
+  listEducation,
+  listExperiences,
   getProfile,
   listJobs,
   listResumes,
   listSavedAnswers,
   listSavedJobs,
+  listSkills,
 } from "@/lib/api-client";
 import { API_BASE_URL, APP_VERSION } from "@/lib/app-config";
 import type { Job, MatchingDashboardResponse, Profile } from "@/types/api";
@@ -47,6 +52,9 @@ interface DashboardOverview {
   savedTotal: number | null;
   resumeTotal: number | null;
   answerTotal: number | null;
+  experienceTotal: number | null;
+  educationTotal: number | null;
+  skillTotal: number | null;
   matching: MatchingDashboardResponse | null;
 }
 
@@ -57,6 +65,9 @@ const EMPTY_OVERVIEW: DashboardOverview = {
   savedTotal: null,
   resumeTotal: null,
   answerTotal: null,
+  experienceTotal: null,
+  educationTotal: null,
+  skillTotal: null,
   matching: null,
 };
 
@@ -108,13 +119,16 @@ export function Dashboard() {
 
   const loadOverview = useCallback(async () => {
     setOverviewLoading(true);
-    const [profileResult, jobsResult, savedResult, resumesResult, answersResult, matchingResult] =
+    const [profileResult, jobsResult, savedResult, resumesResult, answersResult, experiencesResult, educationResult, skillsResult, matchingResult] =
       await Promise.allSettled([
         getProfile(),
         listJobs({ page: 1, page_size: 4, sort: "newest" }),
         listSavedJobs({ page: 1, page_size: 1 }),
         listResumes(),
         listSavedAnswers(),
+        listExperiences(),
+        listEducation(),
+        listSkills(),
         getMatchingDashboard(),
       ]);
     setOverview({
@@ -124,6 +138,9 @@ export function Dashboard() {
       savedTotal: savedResult.status === "fulfilled" ? savedResult.value.total : null,
       resumeTotal: resumesResult.status === "fulfilled" ? resumesResult.value.length : null,
       answerTotal: answersResult.status === "fulfilled" ? answersResult.value.length : null,
+      experienceTotal: experiencesResult.status === "fulfilled" ? experiencesResult.value.length : null,
+      educationTotal: educationResult.status === "fulfilled" ? educationResult.value.length : null,
+      skillTotal: skillsResult.status === "fulfilled" ? skillsResult.value.length : null,
       matching: matchingResult.status === "fulfilled" ? matchingResult.value : null,
     });
     setOverviewLoading(false);
@@ -140,12 +157,15 @@ export function Dashboard() {
   }
 
   const profile = overview.profile;
-  const profileFields = profile
-    ? [profile.full_name, profile.email, profile.phone, profile.country, profile.summary]
-    : [];
-  const profileProgress = profile
-    ? Math.round((profileFields.filter(Boolean).length / profileFields.length) * 100)
-    : 0;
+  const readinessSteps = [
+    { label: "Contact details", done: Boolean(profile?.full_name && profile.email), href: "/profile" },
+    { label: "Work history", done: (overview.experienceTotal ?? 0) > 0, href: "/profile/experience" },
+    { label: "Education and skills", done: (overview.educationTotal ?? 0) > 0 && (overview.skillTotal ?? 0) > 0, href: "/profile/education" },
+    { label: "Resume uploaded", done: (overview.resumeTotal ?? 0) > 0, href: "/resume-manager" },
+  ];
+  const completedSteps = readinessSteps.filter((step) => step.done).length;
+  const profileProgress = Math.round((completedSteps / readinessSteps.length) * 100);
+  const nextStep = readinessSteps.find((step) => !step.done);
 
   return (
     <div className="space-y-6">
@@ -193,7 +213,30 @@ export function Dashboard() {
         })}
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="apply-workflow-title">
+        <div className="grid gap-0 lg:grid-cols-[1.25fr_1fr]">
+          <div className="bg-gradient-to-br from-slate-950 via-blue-950 to-blue-800 p-6 text-white sm:p-8">
+            <Badge variant="info">YOUR APPLICATION WORKSPACE</Badge>
+            <h2 id="apply-workflow-title" className="mt-4 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">Get your next application ready in one place.</h2>
+            <p className="mt-3 max-w-lg text-sm leading-6 text-blue-100">Build your reusable profile, find a role, then use the ApplyPilot Chrome extension to review and fill the employer’s form.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href={nextStep?.href ?? "/jobs"} className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-slate-950 hover:bg-blue-50">{nextStep ? `Continue: ${nextStep.label}` : "Find your next role"}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href="/extension" className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/30 px-4 text-sm font-semibold text-white hover:bg-white/10"><Puzzle className="h-4 w-4" aria-hidden="true" />Set up extension</Link>
+            </div>
+          </div>
+          <div className="p-6 sm:p-8">
+            <div className="flex items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-slate-900">Application readiness</h3><p className="mt-1 text-xs text-slate-500">Complete the essentials before filling a form.</p></div><span className="text-lg font-semibold text-blue-700">{overviewLoading ? "…" : `${profileProgress}%`}</span></div>
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Application readiness" aria-valuenow={profileProgress} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${profileProgress}%` }} /></div>
+            <div className="mt-4 space-y-2">
+              {readinessSteps.map((step, index) => <Link key={step.label} href={step.href} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-slate-50"><span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${step.done ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{step.done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <span className="text-[10px] font-semibold">{index + 1}</span>}</span><span className={`flex-1 text-sm ${step.done ? "text-slate-500" : "font-medium text-slate-800"}`}>{step.label}</span><ArrowRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" /></Link>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <details className="group rounded-xl border border-slate-200 bg-white shadow-sm">
+        <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-slate-600">Technical system status</summary>
+        <div className="grid gap-4 border-t border-slate-100 p-4 md:grid-cols-2 xl:grid-cols-3">
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between gap-3">
@@ -291,7 +334,8 @@ export function Dashboard() {
             />
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </details>
 
       <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
         <Card>

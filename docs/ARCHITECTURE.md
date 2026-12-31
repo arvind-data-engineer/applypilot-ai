@@ -74,6 +74,11 @@ Location: `frontend/`
 - `app/answers/page.tsx` and `components/answers/` provide a searchable local
   answer library with add, edit, and forget actions for recurring application
   questions.
+- `app/extension/page.tsx` provides the local Chrome extension installation
+  flow and clearly states current capabilities and limitations.
+- `components/dashboard.tsx` centers application readiness and next steps;
+  technical dependency details are available under a collapsed system-status
+  section.
 - `components/` — Reusable UI. `app-shell.tsx` provides the layout (sidebar,
   top bar, mobile navigation). `ui/` contains shadcn-style primitives and
   `field.tsx` for form fields. `profile/`, `resumes/` and `jobs/` hold Phase 2

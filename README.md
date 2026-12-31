@@ -75,7 +75,8 @@ Phase 4 delivers:
 The Phase 5 answer-memory MVP adds a local question-and-answer bank. The
 Chrome extension can suggest a saved answer for the same question, let you
 enter an answer for a new required question, and remember it when you opt in.
-Manage those responses at `/answers`. See [Chrome extension setup](extension/README.md).
+Manage those responses at `/answers`. Use the in-app [Chrome extension setup](/extension)
+page for the local install steps, or read the [extension developer guide](extension/README.md).
 AI-generated screening answers, resume attachment, and broad multi-page form
 support remain to be implemented.
 
