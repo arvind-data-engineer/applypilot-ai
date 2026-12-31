@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ErrorMessage, Field, Input, Select } from "@/components/ui/field";
+import { PageIntro } from "@/components/ui/page-intro";
 import { listJobs } from "@/lib/api-client";
 import { apiErrorMessage } from "@/lib/job-errors";
 import {
@@ -125,28 +126,10 @@ export function JobsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Jobs</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Browse, search and filter saved job postings. No AI matching is used here.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/jobs/add"
-            className="inline-flex h-8 items-center rounded-md bg-blue-600 px-3 text-xs font-medium text-white hover:bg-blue-700"
-          >
-            Add job
-          </Link>
-          <Link
-            href="/jobs/import"
-            className="inline-flex h-8 items-center rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-100"
-          >
-            Import job
-          </Link>
-        </div>
-      </div>
+      <PageIntro eyebrow="OPPORTUNITY LIBRARY" title="Job discovery" description="Keep interesting roles together, narrow the list, then compare a posting with your profile.">
+        <Link href="/jobs/import" className="inline-flex h-10 items-center rounded-xl border border-[#e5e8df] bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-[#f8faf3]">Import a link</Link>
+        <Link href="/jobs/add" className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-950 px-4 text-xs font-semibold text-white hover:bg-emerald-800"><span aria-hidden="true">+</span> Add a role</Link>
+      </PageIntro>
 
       <JobsNav />
 

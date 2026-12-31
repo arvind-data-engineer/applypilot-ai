@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PageIntro } from "@/components/ui/page-intro";
 import {
   ErrorMessage,
   Field,
@@ -190,15 +191,9 @@ export function SkillsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Skills</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your technical and professional skills. Proficiency stays empty unless you set it.
-          </p>
-        </div>
+      <PageIntro eyebrow="SKILLS & STRENGTHS" title="Skills" description="Add tools and strengths you can stand behind. Match explanations use this list as evidence.">
         <Button onClick={openCreate}>Add skill</Button>
-      </div>
+      </PageIntro>
 
       <ProfileNav />
 

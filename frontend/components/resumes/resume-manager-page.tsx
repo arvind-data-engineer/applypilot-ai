@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PageIntro } from "@/components/ui/page-intro";
 import { ErrorMessage, SuccessMessage } from "@/components/ui/field";
 import {
   activateResume,
@@ -167,15 +168,7 @@ export function ResumeManagerPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-          Resume Manager
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Upload resumes, manage versions and review extracted information before it reaches
-          your profile.
-        </p>
-      </div>
+      <PageIntro eyebrow="YOUR DOCUMENTS" title="Resume library" description="Upload versions, choose the active resume, and review extracted information before adding it to your profile." />
 
       <ProfileNav />
 

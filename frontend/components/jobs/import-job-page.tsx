@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ErrorMessage, Field, Input, SuccessMessage } from "@/components/ui/field";
+import { PageIntro } from "@/components/ui/page-intro";
 import { confirmJobImport, previewJobImport } from "@/lib/api-client";
 import {
   apiErrorMessage,
@@ -122,15 +123,7 @@ export function ImportJobPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-          Import a job from a URL
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Paste a public job posting URL. The page is fetched once, parsed for
-          structured job data, and shown for review before anything is saved.
-        </p>
-      </div>
+      <PageIntro eyebrow="ADD TO YOUR SEARCH" title="Import a job posting" description="Paste a public job URL. ApplyPilot previews the details and waits for your confirmation before saving." />
 
       <JobsNav />
 

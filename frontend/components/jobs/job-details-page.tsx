@@ -199,9 +199,10 @@ export function JobDetailsPage({ jobId }: { jobId: number }) {
     <div className="space-y-5">
       <JobsNav />
 
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+      <div className="flex flex-col justify-between gap-5 border-b border-[#e8eae4] pb-6 sm:flex-row sm:items-start">
         <div className="space-y-1">
-          <h1 data-testid="job-title" className="text-2xl font-semibold tracking-tight text-slate-900">
+          <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.2em] text-emerald-700">JOB POSTING</p>
+          <h1 data-testid="job-title" className="max-w-3xl text-[28px] font-semibold leading-tight tracking-[-0.045em] text-slate-950 sm:text-[32px]">
             {job.title}
           </h1>
           <p className="text-sm text-slate-600">
@@ -223,13 +224,13 @@ export function JobDetailsPage({ jobId }: { jobId: number }) {
           </Button>
           <Link
             href={`/jobs/${job.id}/match`}
-            className="inline-flex h-9 items-center rounded-md bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
+            className="inline-flex h-10 items-center rounded-xl bg-emerald-950 px-4 text-sm font-semibold text-white hover:bg-emerald-800"
           >
             Match
           </Link>
           <Link
             href="/jobs"
-            className="inline-flex h-9 items-center rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="inline-flex h-10 items-center rounded-xl border border-[#e5e8df] bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-[#f8faf3]"
           >
             Back to jobs
           </Link>

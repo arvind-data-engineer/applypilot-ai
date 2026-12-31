@@ -7,6 +7,7 @@ import { DuplicateList } from "@/components/jobs/job-badges";
 import { JobForm, EMPTY_JOB_FORM } from "@/components/jobs/job-form";
 import { JobsNav } from "@/components/jobs/jobs-nav";
 import { Button } from "@/components/ui/button";
+import { PageIntro } from "@/components/ui/page-intro";
 import { SuccessMessage } from "@/components/ui/field";
 import { createJob } from "@/lib/api-client";
 import {
@@ -54,12 +55,7 @@ export function AddJobPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Add a job</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Enter the job details manually. Missing information stays empty.
-        </p>
-      </div>
+      <PageIntro eyebrow="ADD TO YOUR SEARCH" title="Add a role" description="Save a public job posting with the details you have. Anything you don’t know can stay blank." />
 
       <JobsNav />
 

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorMessage } from "@/components/ui/field";
+import { PageIntro } from "@/components/ui/page-intro";
 import {
   analyzeJobRequirements,
   getJob,
@@ -88,14 +89,7 @@ export function MatchDetailsPage() {
 
   return (
     <div className="space-y-5" data-testid="match-details">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-          {job ? job.title : "Job match"}
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          {job ? `${job.company_name}` : ""}
-        </p>
-      </div>
+      <PageIntro eyebrow="ROLE MATCH REPORT" title={job ? job.title : "Job match"} description={job ? `${job.company_name}${job.job_location ? ` · ${job.job_location}` : ""}` : "Compare a role with your verified profile and review the evidence."} />
 
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
 

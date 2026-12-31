@@ -6,6 +6,7 @@ import { BookOpenCheck, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageIntro } from "@/components/ui/page-intro";
 import { ErrorMessage, Field, Input, SuccessMessage, Textarea } from "@/components/ui/field";
 import { deleteSavedAnswer, listSavedAnswers, rememberSavedAnswer } from "@/lib/api-client";
 import { apiErrorMessage } from "@/lib/job-errors";
@@ -100,18 +101,12 @@ export function AnswerLibraryPage() {
 
   return (
     <div className="space-y-6" data-testid="answer-library">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Saved answers</h1>
-          <p className="mt-1 text-sm text-slate-500">Keep answers to recurring application questions in your local answer bank.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="info">{answers.length} remembered</Badge>
-          <Button type="button" variant="outline" size="sm" onClick={() => setRefreshToken((current) => current + 1)} disabled={loading}>
-            <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
-          </Button>
-        </div>
-      </div>
+      <PageIntro eyebrow="YOUR ANSWER BANK" title="Saved answers" description="Keep recurring application responses close, then edit or forget them whenever you need.">
+        <Badge variant="info">{answers.length} remembered</Badge>
+        <Button type="button" variant="outline" onClick={() => setRefreshToken((current) => current + 1)} disabled={loading}>
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" /> Refresh
+        </Button>
+      </PageIntro>
 
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
       {success ? <SuccessMessage>{success}</SuccessMessage> : null}

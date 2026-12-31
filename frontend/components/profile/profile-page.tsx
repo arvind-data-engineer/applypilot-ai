@@ -20,6 +20,7 @@ import {
   SuccessMessage,
   Textarea,
 } from "@/components/ui/field";
+import { PageIntro } from "@/components/ui/page-intro";
 import { ApiError, getProfile, updateProfile } from "@/lib/api-client";
 import {
   splitListInput,
@@ -264,15 +265,9 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Profile</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Your confirmed professional information. Only you edit these values.
-          </p>
-        </div>
+      <PageIntro eyebrow="YOUR PROFESSIONAL DETAILS" title="Profile" description="Keep the verified details you want ApplyPilot to reuse in job matching and application forms.">
         {exists === true ? <Badge variant="success">Saved profile</Badge> : null}
-      </div>
+      </PageIntro>
 
       <ProfileNav />
 

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorMessage } from "@/components/ui/field";
+import { PageIntro } from "@/components/ui/page-intro";
 import { getMatchingDashboard, getMatchingSettings, updateMatchingSettings } from "@/lib/api-client";
 import { apiErrorMessage } from "@/lib/job-errors";
 import type {
@@ -65,18 +66,12 @@ export function MatchingDashboardPage() {
     : 0;
 
   return (
-    <div className="space-y-5" data-testid="matching-dashboard">
-      <div>
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Job Matching</h1>
-            <p className="mt-1 text-sm text-slate-500">See how tracked jobs line up with your verified profile.</p>
-          </div>
-          <Button variant="outline" size="sm" onClick={refreshDashboard} disabled={loading}>
-            <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh matches
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-6" data-testid="matching-dashboard">
+      <PageIntro eyebrow="FIND YOUR FIT" title="Job matching" description="See which roles line up with your experience, then inspect the evidence behind each score.">
+        <Button variant="outline" onClick={refreshDashboard} disabled={loading}>
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" /> Refresh matches
+        </Button>
+      </PageIntro>
 
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
 

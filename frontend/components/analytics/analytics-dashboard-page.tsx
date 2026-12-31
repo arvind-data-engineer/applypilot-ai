@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorMessage } from "@/components/ui/field";
+import { PageIntro } from "@/components/ui/page-intro";
 import { getMatchingDashboard, listJobs, listResumes, listSavedAnswers, listSavedJobs } from "@/lib/api-client";
 import { apiErrorMessage } from "@/lib/job-errors";
 import type { MatchingDashboardResponse } from "@/types/api";
@@ -74,19 +75,16 @@ export function AnalyticsDashboardPage() {
 
   return (
     <div className="space-y-6" data-testid="analytics-dashboard">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Analytics</h1>
-          <p className="mt-1 text-sm text-slate-500">A current snapshot of your job search and match results.</p>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => setRefreshToken((current) => current + 1)} disabled={loading}>
-          <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh analytics
+      <PageIntro eyebrow="YOUR SEARCH, AT A GLANCE" title="Analytics" description="See what’s in your workspace and how your current role matches are distributed.">
+        <Button variant="outline" onClick={() => setRefreshToken((current) => current + 1)} disabled={loading}>
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" /> Refresh
         </Button>
-      </div>
+      </PageIntro>
 
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Job search metrics">
+      <section className="overflow-hidden rounded-2xl border border-[#e8eae4] bg-white" aria-label="Job search metrics">
+        <div className="grid grid-cols-2 divide-x divide-y divide-[#edf0ea] sm:grid-cols-3 sm:divide-y-0 xl:grid-cols-5">
         {[
           { label: "Jobs tracked", value: snapshot.totalJobs, icon: Briefcase, href: "/jobs", tone: "text-blue-700 bg-blue-50" },
           { label: "Saved jobs", value: snapshot.savedJobs, icon: Activity, href: "/saved-jobs", tone: "text-violet-700 bg-violet-50" },
@@ -96,13 +94,14 @@ export function AnalyticsDashboardPage() {
         ].map((metric) => {
           const Icon = metric.icon;
           return (
-            <Link key={metric.label} href={metric.href} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:shadow-md">
-              <div className="flex items-center justify-between"><span className="text-xs font-medium text-slate-500">{metric.label}</span><span className={`flex h-9 w-9 items-center justify-center rounded-lg ${metric.tone}`}><Icon className="h-4 w-4" aria-hidden="true" /></span></div>
-              <p className="mt-3 text-2xl font-semibold text-slate-900">{loading ? "…" : metric.value ?? "—"}</p>
-              <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-700">View details <ArrowRight className="h-3 w-3" aria-hidden="true" /></span>
+            <Link key={metric.label} href={metric.href} className="group flex items-center gap-3 px-4 py-4 transition hover:bg-[#fafbf8]">
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${metric.tone}`}><Icon className="h-4 w-4" aria-hidden="true" /></span>
+              <span className="min-w-0"><span className="block text-xl font-semibold tracking-tight text-slate-950">{loading ? "—" : metric.value ?? "—"}</span><span className="mt-0.5 block truncate text-[10px] font-medium text-slate-500">{metric.label}</span></span>
+              <ArrowRight className="ml-auto h-3.5 w-3.5 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-emerald-800" aria-hidden="true" />
             </Link>
           );
         })}
+        </div>
       </section>
 
       <div className="grid gap-4 xl:grid-cols-2">

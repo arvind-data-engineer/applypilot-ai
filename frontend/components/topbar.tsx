@@ -67,6 +67,12 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
                 ? "Chrome extension"
                 : pathname.startsWith("/analytics")
                   ? "Analytics"
+                  : pathname.startsWith("/applications")
+                    ? "Applications"
+                    : pathname.startsWith("/approval-center")
+                      ? "Approval center"
+                      : pathname.startsWith("/settings")
+                        ? "Settings"
                   : "Workspace";
 
   return (

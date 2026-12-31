@@ -7,6 +7,7 @@ import { JobStatusBadge } from "@/components/jobs/job-badges";
 import { JobsNav } from "@/components/jobs/jobs-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { PageIntro } from "@/components/ui/page-intro";
 import {
   ErrorMessage,
   Field,
@@ -175,12 +176,7 @@ export function SavedJobsPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Saved jobs</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Saved jobs, workflow statuses and private notes for the local user.
-        </p>
-      </div>
+      <PageIntro eyebrow="YOUR SHORTLIST" title="Saved roles" description="Keep the roles you want to revisit, with notes and a simple status for each one." />
 
       <JobsNav />
 

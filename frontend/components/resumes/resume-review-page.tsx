@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PageIntro } from "@/components/ui/page-intro";
 import {
   ErrorMessage,
   Field,
@@ -259,22 +260,9 @@ export function ResumeReviewPage({ resumeId }: { resumeId: number }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Resume review
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Review extracted information and confirm only what is correct.
-          </p>
-        </div>
-        <Link
-          href="/resume-manager"
-          className="text-sm font-medium text-blue-600 hover:underline"
-        >
-          Back to Resume Manager
-        </Link>
-      </div>
+      <PageIntro eyebrow="PROFILE EXTRACTION" title="Review your resume" description={`Review what ApplyPilot found in ${resume.original_filename}. Confirm only details that are accurate.`}>
+        <Link href="/resume-manager" className="inline-flex h-10 items-center rounded-xl border border-[#e5e8df] bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-[#f8faf3]">Back to resumes</Link>
+      </PageIntro>
 
       <ProfileNav />
 

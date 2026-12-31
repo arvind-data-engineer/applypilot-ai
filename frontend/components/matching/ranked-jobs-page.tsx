@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorMessage } from "@/components/ui/field";
+import { PageIntro } from "@/components/ui/page-intro";
 import { listRankedJobs } from "@/lib/api-client";
 import { apiErrorMessage } from "@/lib/job-errors";
 import type { RankedJobListResponse } from "@/types/api";
@@ -41,15 +42,11 @@ export function RankedJobsPage() {
 
   return (
     <div className="space-y-5" data-testid="ranked-jobs">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Ranked jobs</h1>
-          <p className="mt-1 text-sm text-slate-500">Your highest scoring jobs first, with confidence and freshness visible.</p>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => setRefreshToken((current) => current + 1)} disabled={loading}>
-          <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh ranking
+      <PageIntro eyebrow="MATCH RESULTS" title="Best-fit roles" description="Your highest scoring roles, with match confidence and evidence ready to review.">
+        <Button variant="outline" onClick={() => setRefreshToken((current) => current + 1)} disabled={loading}>
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" /> Refresh ranking
         </Button>
-      </div>
+      </PageIntro>
 
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
 

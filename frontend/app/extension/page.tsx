@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileText, Puzzle, ShieldCheck, UserRound } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageIntro } from "@/components/ui/page-intro";
 
 const setupSteps = [
   {
@@ -42,11 +42,7 @@ const setupSteps = [
 export default function ExtensionSetupPage() {
   return (
     <div className="space-y-6" data-testid="extension-setup">
-      <div>
-        <Badge variant="info">CHROME EXTENSION · LOCAL MVP</Badge>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">Set up your application copilot</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Use the ApplyPilot side panel while you apply. Your profile and saved answers come from your local ApplyPilot backend.</p>
-      </div>
+      <PageIntro eyebrow="CHROME EXTENSION · LOCAL MVP" title="Set up your application copilot" description="Use the ApplyPilot side panel while you apply. Your profile and saved answers come from your local ApplyPilot backend." />
 
       <Card className="border-blue-200 bg-blue-50/60">
         <CardContent className="flex items-start gap-3 p-4 sm:p-5">
