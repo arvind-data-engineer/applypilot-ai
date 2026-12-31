@@ -13,8 +13,8 @@ All endpoints are synchronous HTTP JSON endpoints except resume upload, which
 uses `multipart/form-data`. Version 1 lives under `/api/v1`. CORS allows only
 origins from `CORS_ORIGINS`.
 
-Phase 2 has no authentication. All profile and resume endpoints operate on one
-local owner key, `local`.
+This local single-user API has no authentication. Profile, resume, and answer
+memory endpoints operate on one local owner key, `local`.
 
 ## Health (liveness)
 
@@ -94,6 +94,29 @@ The profile has one record for owner key `local` and is created on demand.
   `linkedin_url`, `github_url`, `portfolio_url`).
 - `full_name`, `years_experience`, `current_salary`, `expected_salary`, and
   `notice_period_days` have range checks.
+
+## Saved application answers
+
+Answers are stored locally and keyed by a normalized version of the question.
+Saving the same question again updates its remembered answer.
+
+- `GET /api/v1/answers` — list remembered questions and answers. Optional
+  `search` filters by question or answer.
+- `POST /api/v1/answers` — save or update a user-provided answer, for example:
+
+  ```json
+  {
+    "question": "Will you now or in the future require visa sponsorship?",
+    "answer": "No"
+  }
+  ```
+
+- `POST /api/v1/answers/{answer_id}/use` — record that a remembered answer was
+  used.
+- `DELETE /api/v1/answers/{answer_id}` — forget a saved answer.
+
+The extension only stores an answer when the user selects **Remember this
+answer next time**. Questions and answers are not sent to an AI provider.
 
 ## Employment history
 
@@ -444,3 +467,9 @@ Phase 4 adds 11 paths with 13 operations (36 paths and 51 operations in total):
 - `/api/v1/jobs/ranked` (`GET`)
 - `/api/v1/matching/settings` (`GET`, `PUT`)
 - `/api/v1/matching/dashboard` (`GET`)
+
+Phase 5 adds 3 paths and 4 operations (39 paths and 55 operations total):
+
+- `/api/v1/answers` (`GET`, `POST`)
+- `/api/v1/answers/{answer_id}/use` (`POST`)
+- `/api/v1/answers/{answer_id}` (`DELETE`)

@@ -186,6 +186,7 @@ Health endpoints never touch AI providers or external AI APIs.
     constraints, check constraints, and timestamps.
   - `0004_phase4_job_matching` — Phase 4 requirement analysis, match,
     evidence and settings tables.
+  - `0005_answer_memory` — local question and answer memory with use counts.
 
 See `docs/DATABASE.md` for table details.
 

@@ -1,6 +1,8 @@
 const statusNode = document.querySelector("#status");
 const suggestionsNode = document.querySelector("#suggestions");
 const formInfoNode = document.querySelector("#form-info");
+const historyTitleNode = document.querySelector("#answer-history-title");
+const historyListNode = document.querySelector("#answer-history-list");
 const fillButton = document.querySelector("#fill");
 let profileData = null;
 let suggestions = [];
@@ -29,6 +31,20 @@ function setStatus(message, isError = false) {
   statusNode.classList.toggle("error", isError);
 }
 
+function normalizeQuestion(question) {
+  return question.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+}
+
+function extensionMessage(message) {
+  return new Promise((resolve, reject) => {
+    chrome.runtime.sendMessage(message, (response) => {
+      if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message));
+      if (!response?.ok) return reject(new Error(response?.error ?? "ApplyPilot could not complete this action."));
+      resolve(response);
+    });
+  });
+}
+
 function loadProfile() {
   setStatus("Loading your saved profile…");
   chrome.runtime.sendMessage({ type: "APPLY_PILOT_LOAD_PROFILE" }, (response) => {
@@ -42,6 +58,7 @@ function loadProfile() {
       return;
     }
     profileData = response.data;
+    renderAnswerHistory();
     setStatus(`Profile loaded: ${profileData.profile.full_name || "your ApplyPilot profile"}. Scan an application page to get started.`);
   });
 }
@@ -71,6 +88,14 @@ async function messagePage(message) {
 function resolveValue(field) {
   if (!profileData) return null;
   const label = `${field.label} ${field.name} ${field.autocomplete}`.toLowerCase();
+  if (field.hasValue) return null;
+  const savedAnswer = profileData.answers.find((item) =>
+    normalizeQuestion(item.question) === normalizeQuestion(field.label)
+  );
+  if (savedAnswer) {
+    return { value: savedAnswer.answer, source: "Remembered answer", answerId: savedAnswer.id };
+  }
+  if (field.sensitive) return null;
   const fullName = profileData.profile.full_name?.trim().split(/\s+/) ?? [];
   if (/\b(first|given) name\b/.test(label) && fullName.length) {
     return { value: fullName[0], source: "Profile: full name" };
@@ -112,12 +137,54 @@ function element(tag, className, text) {
   return node;
 }
 
+function renderAnswerHistory() {
+  const answers = profileData?.answers ?? [];
+  historyTitleNode.textContent = `Saved answer history (${answers.length})`;
+  historyListNode.replaceChildren();
+  if (!answers.length) {
+    historyListNode.append(element("p", "muted", "Answers you choose to remember will appear here."));
+    return;
+  }
+  for (const answer of answers) {
+    const card = element("article", "memory-item");
+    card.append(
+      element("p", "memory-question", answer.question),
+      element("p", "memory-answer", answer.answer),
+      element("p", "memory-meta", `Used ${answer.use_count} times`),
+    );
+    const remove = element("button", "memory-delete", "Forget answer");
+    remove.type = "button";
+    remove.addEventListener("click", async () => {
+      remove.disabled = true;
+      try {
+        await extensionMessage({ type: "APPLY_PILOT_DELETE_ANSWER", answerId: answer.id });
+        profileData.answers = profileData.answers.filter((item) => item.id !== answer.id);
+        renderAnswerHistory();
+        setStatus("Saved answer forgotten.");
+      } catch (error) {
+        remove.disabled = false;
+        setStatus(error instanceof Error ? error.message : "Could not forget this answer.", true);
+      }
+    });
+    card.append(remove);
+    historyListNode.append(card);
+  }
+}
+
 function renderSuggestions(fields) {
   suggestionsNode.replaceChildren();
   suggestions = fields.flatMap((field) => {
     const match = resolveValue(field);
-    if (!match) return [];
-    return [{ ...field, value: match.value, source: match.source, selected: true }];
+    const looksLikeQuestion = field.required || field.type === "textarea" || /\?\s*$/.test(field.label) || /why|describe|explain|tell us|additional information/i.test(field.label);
+    if (!match && !looksLikeQuestion) return [];
+    return [{
+      ...field,
+      value: match?.value ?? "",
+      source: match?.source ?? "New question — add an answer",
+      answerId: match?.answerId ?? null,
+      selected: Boolean(match?.value),
+      remember: !match,
+    }];
   });
 
   if (!suggestions.length) {
@@ -131,13 +198,13 @@ function renderSuggestions(fields) {
     const top = element("label", "suggestion-top");
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = true;
+    checkbox.checked = suggestion.selected;
     checkbox.addEventListener("change", () => { suggestions[index].selected = checkbox.checked; });
     top.append(checkbox, element("span", "field-label", suggestion.label + (suggestion.required ? " · required" : "")));
     card.append(top);
 
     let answer;
-    if (suggestion.type === "select") {
+    if (suggestion.type === "select" || suggestion.type === "radio") {
       answer = document.createElement("select");
       answer.className = "answer";
       suggestion.options.forEach((option) => {
@@ -161,8 +228,22 @@ function renderSuggestions(fields) {
       if (answer instanceof HTMLInputElement) answer.type = "text";
       answer.value = suggestion.value;
     }
-    answer.addEventListener("input", () => { suggestions[index].value = answer.value; });
-    card.append(answer, element("p", "match-note", suggestion.source));
+    const updateAnswer = () => {
+      suggestions[index].value = answer.value;
+      if (answer.value.trim()) {
+        suggestions[index].selected = true;
+        checkbox.checked = true;
+      }
+    };
+    answer.addEventListener("input", updateAnswer);
+    answer.addEventListener("change", updateAnswer);
+    const rememberLabel = element("label", "remember-option");
+    const rememberCheckbox = document.createElement("input");
+    rememberCheckbox.type = "checkbox";
+    rememberCheckbox.checked = suggestion.remember;
+    rememberCheckbox.addEventListener("change", () => { suggestions[index].remember = rememberCheckbox.checked; });
+    rememberLabel.append(rememberCheckbox, element("span", "remember-text", "Remember this answer next time"));
+    card.append(answer, element("p", "match-note", suggestion.source), rememberLabel);
     suggestionsNode.append(card);
   });
   fillButton.disabled = false;
@@ -187,7 +268,27 @@ fillButton.addEventListener("click", async () => {
   if (!fields.length) return setStatus("Select at least one field to fill.", true);
   setStatus("Filling the selected fields…");
   try {
+    for (const field of fields) {
+      if (!field.remember) continue;
+      const response = await extensionMessage({
+        type: "APPLY_PILOT_REMEMBER_ANSWER",
+        answer: { question: field.label, answer: field.value },
+      });
+      field.answerId = response.answer.id;
+      const previousIndex = profileData.answers.findIndex((item) => normalizeQuestion(item.question) === normalizeQuestion(response.answer.question));
+      if (previousIndex >= 0) profileData.answers.splice(previousIndex, 1);
+      profileData.answers.unshift(response.answer);
+      renderAnswerHistory();
+    }
     const result = await messagePage({ type: "APPLY_PILOT_FILL_FIELDS", fields });
+    for (const field of fields) {
+      if (field.answerId) {
+        const response = await extensionMessage({ type: "APPLY_PILOT_RECORD_ANSWER_USE", answerId: field.answerId });
+        const memoryIndex = profileData.answers.findIndex((item) => item.id === response.answer.id);
+        if (memoryIndex >= 0) profileData.answers[memoryIndex] = response.answer;
+      }
+    }
+    renderAnswerHistory();
     setStatus(`Filled ${result.filled} fields. Review the application before continuing.`);
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "Could not fill the page.", true);

@@ -3,7 +3,8 @@
 ApplyPilot AI is a local, Windows-based job application and form-filling
 assistant. This repository contains **Phase 1: Foundation and Infrastructure**,
 **Phase 2: User Profile and Resume Intelligence**, **Phase 3: Job Discovery
-Engine**, and **Phase 4: AI Job Matching Engine**.
+Engine**, **Phase 4: AI Job Matching Engine**, and an in-progress local answer
+memory and Chrome form-filling MVP.
 
 ## Project overview
 
@@ -70,6 +71,13 @@ Phase 4 delivers:
   history and refresh.
 - Frontend pages at `/matching`, `/jobs/[id]/match` and `/jobs/ranked`,
   stale indicators and a scoring weights editor totaling 100.
+
+The Phase 5 answer-memory MVP adds a local question-and-answer bank. The
+Chrome extension can suggest a saved answer for the same question, let you
+enter an answer for a new required question, and remember it when you opt in.
+See [Chrome extension setup](extension/README.md). AI-generated screening
+answers, resume attachment, and broad multi-page form support remain to be
+implemented.
 
 ## Technology stack
 
@@ -160,7 +168,7 @@ alembic upgrade head
 cd ..
 ```
 
-`alembic current` must show `0004_phase4_job_matching (head)`.
+`alembic current` must show `0005_answer_memory (head)`.
 
 ### 3. Start the backend
 

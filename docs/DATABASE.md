@@ -53,6 +53,16 @@ by string concatenation.
   job discovery tables.
 - `backend/migrations/versions/20261231_0004_phase4_job_matching.py` adds the
   Phase 4 AI job matching tables.
+- `backend/migrations/versions/20261231_0005_answer_memory.py` adds reusable
+  locally stored application answers.
+
+## `answer_memories`
+
+Stores user-confirmed answers for reuse on future application forms. A
+normalized question hash is unique per local owner, so saving an answer to the
+same question updates the remembered answer. `use_count` and `last_used_at`
+show when remembered answers have been filled. The question and answer text
+stay in the local PostgreSQL database and are not sent to the AI provider.
 
 ## Phase 2 tables
 

@@ -9,7 +9,7 @@ are implemented in this repository.
 | 2 | User Profile and Resume Intelligence | Completed — see note below |
 | 3 | Job Discovery Engine | Completed — see note below |
 | 4 | Job Matching | Completed — see note below |
-| 5 | Application Answers | Pending |
+| 5 | Reusable Answers and Application Answers | In progress |
 | 6 | Chrome Extension and Form Filling | MVP in progress |
 | 7 | Fill Review and Approval | Pending |
 | 8 | Application Tracking | Pending |
@@ -125,12 +125,14 @@ Completed scope:
 - Backend tests 231 total; frontend tests 79 total, type check and lint
   passed.
 
-## Phase 5 - Application Answers
+## Phase 5 - Reusable Answers and Application Answers
 
-Pending. Generate editable drafts for screening and application questions
-using verified profile, resume, and job context. Keep unknown facts blank and
-show the user the source for each suggested answer. Let the user save a
-verified answer for reuse.
+In progress. The local answer bank is implemented: users can save an answer
+for a question, reuse it when the same question appears, and see when it was
+used. The extension lets users enter an answer for a new required question
+and opt to remember it for next time. Remaining work is answer-bank management
+and editable AI drafts based on verified profile, resume, and job context.
+Unknown facts must stay blank and suggested answers must remain reviewable.
 
 ## Phase 6 - Chrome Extension and Form Filling
 

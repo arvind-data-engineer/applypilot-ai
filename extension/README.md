@@ -5,6 +5,12 @@ current page after you click **Scan this page**, shows editable suggestions,
 and writes selected values only after you click **Fill selected fields**. It
 does not press Next or Submit.
 
+When a field has no profile match, the extension shows required and
+question-style fields so you can enter an answer. **Remember this answer next
+time** is checked by default for new questions; uncheck it when you do not want
+to save the answer. Matching questions are suggested on later forms. You can
+edit a remembered answer in the side panel before filling it.
+
 ## Install for local development
 
 1. Start the ApplyPilot backend on `http://127.0.0.1:8000` and make sure the

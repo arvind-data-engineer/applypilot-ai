@@ -6,36 +6,60 @@ const APPLY_PILOT_SCAN = "APPLY_PILOT_SCAN_FORM";
 const APPLY_PILOT_FILL = "APPLY_PILOT_FILL_FIELDS";
 
 function fieldLabel(element) {
+  const legend = element.closest("fieldset")?.querySelector("legend")?.innerText ?? "";
   const explicit = element.labels ? [...element.labels].map((label) => label.innerText).join(" ") : "";
   const container = element.closest("label")?.innerText ?? "";
   const describedBy = (element.getAttribute("aria-describedby") ?? "")
     .split(/\s+/)
     .map((id) => document.getElementById(id)?.innerText ?? "")
     .join(" ");
-  return [
+  const visible = [
     explicit,
     container,
     element.getAttribute("aria-label"),
     element.getAttribute("placeholder"),
-    element.getAttribute("name"),
-    element.id,
     describedBy,
+    legend,
   ]
     .filter(Boolean)
+    .filter((value, index, values) => values.findIndex((other) => other.trim().toLowerCase() === value.trim().toLowerCase()) === index)
     .join(" ")
     .replace(/\s+/g, " ")
     .trim();
+  return visible || [element.getAttribute("name"), element.id].filter(Boolean).join(" ").trim();
 }
 
 function scanForm() {
   const sensitive = /\b(gender|race|ethnic|disab|veteran|birth|age|social security|ssn|criminal|conviction|password|visa status)\b/i;
   const elements = [...document.querySelectorAll("input, textarea, select")];
+  const seenRadioGroups = new Set();
   return elements.flatMap((element, index) => {
     const type = (element.getAttribute("type") ?? "text").toLowerCase();
-    if (["hidden", "submit", "button", "reset", "image", "password", "file", "checkbox", "radio"].includes(type)) return [];
+    if (["hidden", "submit", "button", "reset", "image", "password", "file", "checkbox"].includes(type)) return [];
     if (element.disabled || element.readOnly || element.getAttribute("aria-hidden") === "true") return [];
+    if (type === "radio") {
+      const name = element.getAttribute("name") ?? "";
+      if (!name || seenRadioGroups.has(name)) return [];
+      seenRadioGroups.add(name);
+      const group = elements.filter((candidate) =>
+        candidate instanceof HTMLInputElement && candidate.type === "radio" && candidate.name === name
+      );
+      const legend = element.closest("fieldset")?.querySelector("legend")?.innerText?.trim();
+      const options = group.map((option) => ({ value: option.value, text: option.labels?.[0]?.innerText?.trim() || option.value }));
+      return [{
+        index,
+        label: legend || fieldLabel(element),
+        name,
+        type: "radio",
+        autocomplete: "",
+        required: group.some((option) => option.required || option.getAttribute("aria-required") === "true"),
+        hasValue: group.some((option) => option.checked),
+        sensitive: sensitive.test(legend || fieldLabel(element)),
+        options,
+      }];
+    }
     const label = fieldLabel(element);
-    if (!label || sensitive.test(label)) return [];
+    if (!label) return [];
     const options = element instanceof HTMLSelectElement
       ? [...element.options].map((option) => ({ value: option.value, text: option.text.trim() })).filter((option) => option.text)
       : [];
@@ -46,7 +70,8 @@ function scanForm() {
       type: element instanceof HTMLSelectElement ? "select" : element instanceof HTMLTextAreaElement ? "textarea" : type,
       autocomplete: element.getAttribute("autocomplete") ?? "",
       required: element.required || element.getAttribute("aria-required") === "true",
-      value: element.value ?? "",
+      hasValue: Boolean(element.value),
+      sensitive: sensitive.test(label),
       options,
     }];
   });
@@ -71,7 +96,19 @@ function fillFields(fields) {
   for (const field of fields) {
     const element = elements[field.index];
     if (!element || element.disabled || element.readOnly || !field.value) continue;
-    if (element instanceof HTMLSelectElement) {
+    if (field.type === "radio") {
+      const group = elements.filter((candidate) =>
+        candidate instanceof HTMLInputElement && candidate.type === "radio" && candidate.name === field.name
+      );
+      const option = group.find((candidate) =>
+        candidate.value.toLowerCase() === field.value.toLowerCase() ||
+        candidate.labels?.[0]?.innerText?.trim().toLowerCase() === field.value.trim().toLowerCase()
+      );
+      if (!option) continue;
+      option.checked = true;
+      option.dispatchEvent(new Event("input", { bubbles: true }));
+      option.dispatchEvent(new Event("change", { bubbles: true }));
+    } else if (element instanceof HTMLSelectElement) {
       const option = [...element.options].find((candidate) =>
         candidate.value.toLowerCase() === field.value.toLowerCase() ||
         candidate.text.trim().toLowerCase() === field.value.trim().toLowerCase()

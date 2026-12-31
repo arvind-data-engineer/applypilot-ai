@@ -99,7 +99,7 @@ alembic upgrade head
 alembic current
 ```
 
-`alembic current` must show `0004_phase4_job_matching (head)`.
+`alembic current` must show `0005_answer_memory (head)`.
 
 ## 7. Backend startup
 

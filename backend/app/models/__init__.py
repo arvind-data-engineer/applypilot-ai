@@ -4,6 +4,7 @@ All models inherit from ``app.db.base.Base``. Importing them here registers
 them on ``Base.metadata`` for Alembic autogenerate.
 """
 
+from app.models.answers import AnswerMemory
 from app.models.job import Job, JobImport, JobSource, SavedJob
 from app.models.matching import (
     JobMatch,
@@ -25,6 +26,7 @@ from app.models.resume import (
 )
 
 __all__ = [
+    "AnswerMemory",
     "Job",
     "JobImport",
     "JobMatch",

@@ -15,7 +15,7 @@ are planned but have not been implemented.
 | Phase 2: Profile and resumes | Implemented | Profile and history CRUD, skills, resume upload, deterministic extraction, and user-reviewed profile suggestions |
 | Phase 3: Job discovery | Implemented | Manual jobs, public URL import, duplicate handling, search, saved jobs, statuses, and notes |
 | Phase 4: Job matching | Implemented | AI-assisted requirement extraction, deterministic match scoring, evidence, ranking, and configurable weights |
-| Phase 5: Application answers | Planned | Draft answers from verified profile, resume, and job context |
+| Phase 5: Reusable answers | In progress | Save question-answer pairs locally and suggest them again on matching forms |
 | Phase 6: Chrome extension | MVP in progress | User-triggered form scan and reviewable profile filling on the current page |
 | Phase 7: Fill review | Planned | Review, edit, skip, and approve values before filling fields |
 | Phase 8: Application tracking | Planned | Record user-confirmed applications and statuses |
@@ -38,8 +38,10 @@ The following infrastructure checks remain open:
 
 - Docker Compose was not validated or started on the documented audit machine
   because Docker Desktop was unavailable.
-- The Phase 4 migration was reviewed using Alembic offline SQL generation, but
-  it was not applied to a live database on that machine.
+- This local session uses an isolated PostgreSQL 18 cluster on port 5434;
+  Alembic migrations through `0005_answer_memory` were applied successfully.
+- Redis is not installed on this machine, so readiness reports Redis as
+  unavailable even though profile and answer-memory API requests work.
 - Live Groq and OpenAI calls were not performed; provider paths are covered by
   mocked responses in the documented tests.
 - The unpacked Chrome extension MVP has not been exercised in Chrome yet.
@@ -54,8 +56,8 @@ on a machine with Docker Desktop to close the database verification gap.
 2. Design the extension's local API pairing and permission model. The current
    local API has no authentication, so extension access must be restricted
    before exposing profile data to browser pages.
-3. Build Phase 5 answer generation with editable drafts and clear user review
-   before any answer is used in an application.
+3. Add an answer-bank page to review, edit, search, and delete saved question
+   answers; then build editable AI answer drafts with user review.
 4. Extend the Chrome extension to support resume attachment, more profile and
    history fields, and multi-page forms. Keep final submission user-controlled.
 5. Add authentication and authorization before exposing the app beyond the
