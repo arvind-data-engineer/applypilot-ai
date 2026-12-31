@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  BookOpenCheck,
   CheckCircle2,
   FileText,
   LayoutDashboard,
@@ -30,6 +31,7 @@ export const NAV_ITEMS: NavItem[] = [
   { title: "Job Discovery", href: "/jobs", icon: Search },
   { title: "Resume Manager", href: "/resume-manager", icon: FileText },
   { title: "Job Matching", href: "/matching", icon: Target },
+  { title: "Saved Answers", href: "/answers", icon: BookOpenCheck },
   { title: "Applications", href: "/applications", icon: Send },
   { title: "Approval Center", href: "/approval-center", icon: CheckCircle2 },
   { title: "Analytics", href: "/analytics", icon: BarChart3 },
@@ -106,10 +108,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
       <div className="border-t border-slate-800 p-4">
         <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-          Phase 4
+          Phase 5
         </p>
         <p className="mt-1 text-xs text-slate-400">
-          AI job matching and ranking
+          Answers and application form filling
         </p>
       </div>
     </aside>

@@ -1,10 +1,5 @@
-import { PhasePlaceholder } from "@/components/phase-placeholder";
+import { AnalyticsDashboardPage } from "@/components/analytics/analytics-dashboard-page";
 
 export default function AnalyticsPage() {
-  return (
-    <PhasePlaceholder
-      title="Analytics"
-      description="View application and job search metrics."
-    />
-  );
+  return <AnalyticsDashboardPage />;
 }

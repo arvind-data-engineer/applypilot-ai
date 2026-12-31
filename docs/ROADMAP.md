@@ -127,11 +127,11 @@ Completed scope:
 
 ## Phase 5 - Reusable Answers and Application Answers
 
-In progress. The local answer bank is implemented: users can save an answer
-for a question, reuse it when the same question appears, and see when it was
-used. The extension lets users enter an answer for a new required question
-and opt to remember it for next time. Remaining work is answer-bank management
-and editable AI drafts based on verified profile, resume, and job context.
+In progress. The local answer bank is implemented: users can save, search,
+edit, and forget answers in the web app, reuse them when the same question
+appears, and see when they were used. The extension lets users enter an answer
+for a new required question and opt to remember it for next time. Remaining
+work is editable AI drafts based on verified profile, resume, and job context.
 Unknown facts must stay blank and suggested answers must remain reviewable.
 
 ## Phase 6 - Chrome Extension and Form Filling

@@ -206,6 +206,17 @@ export interface Resume {
   updated_at: string;
 }
 
+export interface SavedAnswer {
+  id: number;
+  question: string;
+  answer: string;
+  category: string | null;
+  use_count: number;
+  last_used_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export type ExtractionItemType = "profile_field" | "skill" | "experience" | "education";
 
 export interface ExtractionItem {

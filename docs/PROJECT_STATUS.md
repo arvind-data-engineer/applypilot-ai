@@ -22,8 +22,9 @@ are planned but have not been implemented.
 | Phase 9: Analytics and notifications | Planned | Application analytics, notifications, and additional hardening |
 | Phase 10: Production hardening | Planned | Deployment, security controls, and operational monitoring |
 
-The route shells for Applications, Approval Center, Analytics, and Settings do
-not represent implemented workflows.
+Applications, Approval Center, and Settings remain navigation shells. Analytics
+now shows a live snapshot of job and matching data; application outcome trends
+still need the future application tracking workflow.
 
 Recent maintenance: the jobs list now hides pagination when there are no
 results, and future-feature navigation shells use phase-neutral planned copy.
@@ -56,8 +57,7 @@ on a machine with Docker Desktop to close the database verification gap.
 2. Design the extension's local API pairing and permission model. The current
    local API has no authentication, so extension access must be restricted
    before exposing profile data to browser pages.
-3. Add an answer-bank page to review, edit, search, and delete saved question
-   answers; then build editable AI answer drafts with user review.
+3. Add editable AI answer drafts with user review before filling an application.
 4. Extend the Chrome extension to support resume attachment, more profile and
    history fields, and multi-page forms. Keep final submission user-controlled.
 5. Add authentication and authorization before exposing the app beyond the

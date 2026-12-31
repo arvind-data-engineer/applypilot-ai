@@ -33,6 +33,7 @@ import type {
   ProfileUpdatePayload,
   ReadinessResponse,
   Resume,
+  SavedAnswer,
   SavedJob,
   SavedJobListResponse,
   Skill,
@@ -219,6 +220,18 @@ export function uploadResume(file: File): Promise<Resume> {
 
 export function listResumes(): Promise<Resume[]> {
   return request<Resume[]>("/resumes");
+}
+
+export function listSavedAnswers(): Promise<SavedAnswer[]> {
+  return request<SavedAnswer[]>("/answers");
+}
+
+export function rememberSavedAnswer(payload: { question: string; answer: string; category?: string | null }): Promise<SavedAnswer> {
+  return jsonRequest<SavedAnswer>("/answers", "POST", payload);
+}
+
+export function deleteSavedAnswer(id: number): Promise<null> {
+  return request<null>(`/answers/${id}`, { method: "DELETE" });
 }
 
 export function getResume(id: number): Promise<Resume> {

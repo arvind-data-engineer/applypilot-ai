@@ -67,14 +67,19 @@ Location: `frontend/`
   - `app/jobs/ranked/page.tsx` — jobs ranked by match score.
   - `app/job-matching/page.tsx` renders the matching dashboard for the old
     navigation path.
-- Later-phase pages (`applications`, `approval-center`, `analytics`,
-  `settings`) are navigation shells only.
+- Later-phase pages (`applications`, `approval-center`, `settings`) are
+  navigation shells only. `app/analytics/page.tsx` shows a live snapshot of
+  job, resume, saved-answer, and matching totals; application conversion
+  trends remain unavailable until application tracking exists.
+- `app/answers/page.tsx` and `components/answers/` provide a searchable local
+  answer library with add, edit, and forget actions for recurring application
+  questions.
 - `components/` — Reusable UI. `app-shell.tsx` provides the layout (sidebar,
   top bar, mobile navigation). `ui/` contains shadcn-style primitives and
   `field.tsx` for form fields. `profile/`, `resumes/` and `jobs/` hold Phase 2
   and Phase 3 components. `dashboard.tsx` displays real backend health and
   links to Phase 2 and Phase 3 pages.
-- `components/sidebar.tsx` — keeps the 8 main navigation items. Phase 2 pages
+- `components/sidebar.tsx` — keeps the main navigation items. Phase 2 pages
   link through `ProfileNav` tabs; Phase 3 pages link through `JobsNav` tabs;
   Phase 4 adds a **Matching** item and a **Ranked** tab.
 - `hooks/use-backend-health.ts` — Polls `/health` and `/health/ready` and

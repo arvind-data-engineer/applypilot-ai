@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
+  ArrowRight,
+  BookOpenCheck,
   Bookmark,
   Briefcase,
+  CheckCircle2,
   Database,
   FileText,
   Plus,
   RefreshCw,
   Server,
-  ShieldCheck,
   Target,
   UserRound,
 } from "lucide-react";
@@ -25,8 +28,37 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  getMatchingDashboard,
+  getProfile,
+  listJobs,
+  listResumes,
+  listSavedAnswers,
+  listSavedJobs,
+} from "@/lib/api-client";
 import { API_BASE_URL, APP_VERSION } from "@/lib/app-config";
+import type { Job, MatchingDashboardResponse, Profile } from "@/types/api";
 import type { BackendConnectionState } from "@/hooks/use-backend-health";
+
+interface DashboardOverview {
+  profile: Profile | null;
+  jobsTotal: number | null;
+  recentJobs: Job[];
+  savedTotal: number | null;
+  resumeTotal: number | null;
+  answerTotal: number | null;
+  matching: MatchingDashboardResponse | null;
+}
+
+const EMPTY_OVERVIEW: DashboardOverview = {
+  profile: null,
+  jobsTotal: null,
+  recentJobs: [],
+  savedTotal: null,
+  resumeTotal: null,
+  answerTotal: null,
+  matching: null,
+};
 
 const CONNECTION_BADGE: Record<
   BackendConnectionState,
@@ -71,6 +103,49 @@ export function Dashboard() {
   const connectionBadge = CONNECTION_BADGE[connection];
   const foundationRunning =
     connection === "connected" || connection === "degraded";
+  const [overview, setOverview] = useState(EMPTY_OVERVIEW);
+  const [overviewLoading, setOverviewLoading] = useState(true);
+
+  const loadOverview = useCallback(async () => {
+    setOverviewLoading(true);
+    const [profileResult, jobsResult, savedResult, resumesResult, answersResult, matchingResult] =
+      await Promise.allSettled([
+        getProfile(),
+        listJobs({ page: 1, page_size: 4, sort: "newest" }),
+        listSavedJobs({ page: 1, page_size: 1 }),
+        listResumes(),
+        listSavedAnswers(),
+        getMatchingDashboard(),
+      ]);
+    setOverview({
+      profile: profileResult.status === "fulfilled" ? profileResult.value : null,
+      jobsTotal: jobsResult.status === "fulfilled" ? jobsResult.value.total : null,
+      recentJobs: jobsResult.status === "fulfilled" ? jobsResult.value.items : [],
+      savedTotal: savedResult.status === "fulfilled" ? savedResult.value.total : null,
+      resumeTotal: resumesResult.status === "fulfilled" ? resumesResult.value.length : null,
+      answerTotal: answersResult.status === "fulfilled" ? answersResult.value.length : null,
+      matching: matchingResult.status === "fulfilled" ? matchingResult.value : null,
+    });
+    setOverviewLoading(false);
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadOverview();
+  }, [loadOverview]);
+
+  function refreshDashboard() {
+    refresh();
+    void loadOverview();
+  }
+
+  const profile = overview.profile;
+  const profileFields = profile
+    ? [profile.full_name, profile.email, profile.phone, profile.country, profile.summary]
+    : [];
+  const profileProgress = profile
+    ? Math.round((profileFields.filter(Boolean).length / profileFields.length) * 100)
+    : 0;
 
   return (
     <div className="space-y-6">
@@ -80,14 +155,43 @@ export function Dashboard() {
             Dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Phase 1 foundation status for ApplyPilot AI.
+            Your job search workspace, at a glance.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={refresh}>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/jobs/add" className="inline-flex h-8 items-center gap-2 rounded-md bg-blue-600 px-3 text-xs font-medium text-white hover:bg-blue-700">
+            <Plus className="h-4 w-4" aria-hidden="true" /> Add a job
+          </Link>
+          <Button variant="outline" size="sm" onClick={refreshDashboard}>
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          Refresh status
-        </Button>
+            Refresh dashboard
+          </Button>
+        </div>
       </div>
+
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Job search summary">
+        {[
+          { label: "Jobs tracked", value: overview.jobsTotal, icon: Briefcase, href: "/jobs", color: "text-blue-700 bg-blue-50" },
+          { label: "Saved jobs", value: overview.savedTotal, icon: Bookmark, href: "/saved-jobs", color: "text-violet-700 bg-violet-50" },
+          { label: "Strong matches", value: overview.matching?.high_match_jobs ?? null, icon: Target, href: "/jobs/ranked", color: "text-emerald-700 bg-emerald-50" },
+          { label: "Resumes", value: overview.resumeTotal, icon: FileText, href: "/resume-manager", color: "text-amber-700 bg-amber-50" },
+          { label: "Answers remembered", value: overview.answerTotal, icon: BookOpenCheck, href: "/answers", color: "text-cyan-700 bg-cyan-50" },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link key={item.label} href={item.href} className="group rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:shadow-md">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-medium text-slate-500">{item.label}</span>
+                <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${item.color}`}><Icon className="h-4 w-4" aria-hidden="true" /></span>
+              </div>
+              <p className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">
+                {overviewLoading ? "…" : item.value ?? "—"}
+              </p>
+              <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-700">View <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" aria-hidden="true" /></span>
+            </Link>
+          );
+        })}
+      </section>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Card>
@@ -189,102 +293,95 @@ export function Dashboard() {
         </Card>
       </div>
 
+      <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
+        <Card>
+          <CardHeader className="flex-row items-center justify-between">
+            <div>
+              <CardTitle>Recent jobs</CardTitle>
+              <CardDescription>Your latest additions and imports</CardDescription>
+            </div>
+            <Link href="/jobs" className="text-xs font-medium text-blue-700 hover:underline">All jobs</Link>
+          </CardHeader>
+          <CardContent>
+            {overviewLoading ? (
+              <p className="text-sm text-slate-500">Loading your jobs…</p>
+            ) : overview.jobsTotal === null ? (
+              <p className="text-sm text-slate-500">Could not load jobs. Check your backend connection and refresh.</p>
+            ) : overview.recentJobs.length ? (
+              <div className="divide-y divide-slate-100">
+                {overview.recentJobs.map((job) => (
+                  <Link key={job.id} href={`/jobs/${job.id}`} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 hover:bg-slate-50">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900">{job.title}</p>
+                      <p className="truncate text-xs text-slate-500">{job.company_name}{job.job_location ? ` · ${job.job_location}` : ""}</p>
+                    </div>
+                    <Badge variant={job.is_saved ? "success" : "neutral"}>{job.is_saved ? "Saved" : job.status}</Badge>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-5">
+                <p className="text-sm font-medium text-slate-800">No jobs yet</p>
+                <p className="mt-1 text-xs text-slate-500">Add a posting or import a public job URL to begin tracking opportunities.</p>
+                <Link href="/jobs/add" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">Add your first job <ArrowRight className="h-3 w-3" aria-hidden="true" /></Link>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><UserRound className="h-4 w-4 text-blue-600" aria-hidden="true" />Profile readiness</CardTitle>
+            <CardDescription>Keep your application details ready to reuse</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {profile ? (
+              <>
+                <div className="flex items-center justify-between gap-3">
+                  <div><p className="text-sm font-semibold text-slate-900">{profile.full_name || "Your profile"}</p><p className="text-xs text-slate-500">{profile.email || "Add an email address"}</p></div>
+                  <span className="text-sm font-semibold text-blue-700">{profileProgress}%</span>
+                </div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Profile details added" aria-valuenow={profileProgress} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${profileProgress}%` }} />
+                </div>
+                <p className="mt-2 text-xs text-slate-500">Add contact and professional details to make form filling faster.</p>
+              </>
+            ) : (
+              <p className="text-sm text-slate-500">Profile details are not available yet.</p>
+            )}
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <Link href="/profile" className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"><UserRound className="h-4 w-4" aria-hidden="true" />Edit profile</Link>
+              <Link href="/resume-manager" className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"><FileText className="h-4 w-4" aria-hidden="true" />Manage resumes</Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Target className="h-4 w-4 text-blue-600" aria-hidden="true" />
-            Phase 4 workspace
-          </CardTitle>
-          <CardDescription>AI job matching</CardDescription>
+        <CardHeader className="flex-row items-center justify-between">
+          <div><CardTitle>Matching activity</CardTitle><CardDescription>Recent match scores for your saved opportunities</CardDescription></div>
+          <Link href="/matching" className="text-xs font-medium text-blue-700 hover:underline">Matching dashboard</Link>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-slate-600">
-            Analyze job requirements, run matches and rank jobs.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/matching"
-              className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              <Target className="h-4 w-4" aria-hidden="true" />
-              Open matching
-            </Link>
-          </div>
+        <CardContent>
+          {overview.matching?.recent_matches.length ? (
+            <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+              {overview.matching.recent_matches.slice(0, 3).map((match) => (
+                <Link key={match.id} href={`/jobs/${match.job_id}/match`} className="rounded-lg border border-slate-200 p-3 transition hover:border-blue-200 hover:bg-blue-50/30">
+                  <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-900">{match.job_title}</p><p className="truncate text-xs text-slate-500">{match.company_name}</p></div><Badge variant={match.match_category === "high" ? "success" : match.match_category === "medium" ? "warning" : "danger"}>{match.match_score.toFixed(0)}%</Badge></div>
+                  {match.stale ? <p className="mt-2 text-[11px] text-amber-700">Profile or job changed · refresh match</p> : null}
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+              <p className="text-sm text-slate-600">No match results yet. Add a job, then analyze it against your verified profile.</p>
+              <Link href="/jobs" className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">Browse jobs <ArrowRight className="h-3 w-3" aria-hidden="true" /></Link>
+            </div>
+          )}
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-blue-600" aria-hidden="true" />
-            Phase 2 workspace
-          </CardTitle>
-          <CardDescription>Profile and resume intelligence</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-slate-600">
-            Manage your professional profile, employment, education and skills.
-            Upload resumes and confirm extracted suggestions before they reach
-            your profile. Later-phase navigation entries remain shells.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/profile"
-              className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              <UserRound className="h-4 w-4" aria-hidden="true" />
-              Open profile
-            </Link>
-            <Link
-              href="/resume-manager"
-              className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              Manage resumes
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Briefcase className="h-4 w-4 text-blue-600" aria-hidden="true" />
-            Phase 3 workspace
-          </CardTitle>
-          <CardDescription>Job discovery engine</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-slate-600">
-            Add jobs manually, import public job URLs for review, search and
-            filter saved postings, and keep private notes. No AI matching is used
-            in this phase.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/jobs"
-              className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              <Briefcase className="h-4 w-4" aria-hidden="true" />
-              Browse jobs
-            </Link>
-            <Link
-              href="/jobs/add"
-              className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add a job
-            </Link>
-            <Link
-              href="/saved-jobs"
-              className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              <Bookmark className="h-4 w-4" aria-hidden="true" />
-              Saved jobs
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
+      <p className="flex items-center gap-2 text-xs text-slate-400"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />Local workspace · version {APP_VERSION} · API {API_BASE_URL}</p>
     </div>
   );
 }
