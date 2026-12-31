@@ -16,7 +16,7 @@ are planned but have not been implemented.
 | Phase 3: Job discovery | Implemented | Manual jobs, public URL import, duplicate handling, search, saved jobs, statuses, and notes |
 | Phase 4: Job matching | Implemented | AI-assisted requirement extraction, deterministic match scoring, evidence, ranking, and configurable weights |
 | Phase 5: Application answers | Planned | Draft answers from verified profile, resume, and job context |
-| Phase 6: Chrome extension | Planned | User-triggered form detection and fill on the current application page |
+| Phase 6: Chrome extension | MVP in progress | User-triggered form scan and reviewable profile filling on the current page |
 | Phase 7: Fill review | Planned | Review, edit, skip, and approve values before filling fields |
 | Phase 8: Application tracking | Planned | Record user-confirmed applications and statuses |
 | Phase 9: Analytics and notifications | Planned | Application analytics, notifications, and additional hardening |
@@ -42,6 +42,7 @@ The following infrastructure checks remain open:
   it was not applied to a live database on that machine.
 - Live Groq and OpenAI calls were not performed; provider paths are covered by
   mocked responses in the documented tests.
+- The unpacked Chrome extension MVP has not been exercised in Chrome yet.
 
 Run the Compose and migration steps in [Development Setup](DEVELOPMENT_SETUP.md)
 on a machine with Docker Desktop to close the database verification gap.
@@ -55,8 +56,8 @@ on a machine with Docker Desktop to close the database verification gap.
    before exposing profile data to browser pages.
 3. Build Phase 5 answer generation with editable drafts and clear user review
    before any answer is used in an application.
-4. Build a user-triggered Chrome extension that fills supported fields across
-   multi-page forms and never submits the application.
+4. Extend the Chrome extension to support resume attachment, more profile and
+   history fields, and multi-page forms. Keep final submission user-controlled.
 5. Add authentication and authorization before exposing the app beyond the
    local single-user setup.
 6. Add continuous integration for backend tests, frontend tests, type checks,

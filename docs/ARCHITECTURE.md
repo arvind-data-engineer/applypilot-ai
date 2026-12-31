@@ -8,7 +8,7 @@ access and external integrations. The frontend talks to the backend only
 through a centralized API client.
 
 ```text
-Chrome extension (planned)
+Chrome extension MVP (`extension/`)
   | explicit user action on the current application page
   | local connection to the ApplyPilot API
   v
@@ -24,13 +24,15 @@ FastAPI backend (http://127.0.0.1:8000/api/v1)
   `-- Private resume storage (<project root>/storage/resumes)
 ```
 
-The planned Chrome extension will inspect and fill a career form only after
-the user invokes it. It will use the existing profile, employment, education,
-skills, and resume APIs. The extension will show proposed values for review,
-leave uncertain fields untouched, and never submit an application. Its local
-API connection and permission model must be designed before implementation;
-the current single-user API has no authentication and must not be exposed to
-untrusted origins.
+The Chrome extension MVP inspects and fills a career form only after the user
+invokes it. It uses the existing profile, employment, education, and skills
+APIs. The side panel shows editable proposed values and leaves uncertain
+fields untouched. It does not submit an application. Resume attachment,
+screening answers, and employer-specific widgets are not implemented yet. The
+extension fetches local profile data from its service worker and is limited to
+the loopback API host. The current single-user API has no authentication, so
+the backend must remain bound to loopback and must not be exposed to untrusted
+origins.
 
 ## Frontend architecture
 

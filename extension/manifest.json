@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "ApplyPilot AI — Application Filler",
+  "version": "0.1.0",
+  "description": "Review and fill job application fields from your local ApplyPilot profile.",
+  "permissions": ["activeTab", "scripting", "sidePanel"],
+  "host_permissions": ["http://127.0.0.1:8000/*"],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "action": {
+    "default_title": "Open ApplyPilot"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}

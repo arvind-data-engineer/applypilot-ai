@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ApplyPilot Filler</title>
+    <link rel="stylesheet" href="sidepanel.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">APPLYPILOT AI</p>
+        <h1>Application filler</h1>
+        <p class="muted">Review your answers, then fill this page.</p>
+      </header>
+      <section class="toolbar">
+        <button id="scan" class="primary">Scan this page</button>
+        <button id="reload" class="secondary">Reload profile</button>
+      </section>
+      <p id="status" class="status" role="status">Connect to your local ApplyPilot backend to begin.</p>
+      <section id="form-info" class="form-info" hidden></section>
+      <section id="suggestions" class="suggestions" aria-live="polite"></section>
+      <button id="fill" class="primary fill-button" disabled>Fill selected fields</button>
+      <p class="footnote">ApplyPilot never submits the application. Check every field before continuing.</p>
+    </main>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

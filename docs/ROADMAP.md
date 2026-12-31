@@ -10,7 +10,7 @@ are implemented in this repository.
 | 3 | Job Discovery Engine | Completed — see note below |
 | 4 | Job Matching | Completed — see note below |
 | 5 | Application Answers | Pending |
-| 6 | Chrome Extension and Form Filling | Pending |
+| 6 | Chrome Extension and Form Filling | MVP in progress |
 | 7 | Fill Review and Approval | Pending |
 | 8 | Application Tracking | Pending |
 | 9 | Analytics, Notifications, and Hardening | Pending |
@@ -134,13 +134,13 @@ verified answer for reuse.
 
 ## Phase 6 - Chrome Extension and Form Filling
 
-Pending. Build a user-triggered Chrome extension that connects to the local
-ApplyPilot backend and fills the application page the user is viewing. Start
-with common profile, work history, education, skills, and resume fields, then
-support multi-page forms by rescanning after the user advances each page.
-Show detected fields and proposed values before filling. Leave fields blank
-when the match is ambiguous or the profile has no verified value. Never click
-the final application submit button.
+MVP implementation is in `extension/`. It connects to the local ApplyPilot
+backend, scans a page after explicit user action, and offers editable profile
+matches for review before filling. Remaining work includes broader history
+support, resume attachment, screening answers, employer-specific widgets, and
+multi-page form workflows. Leave fields blank when the match is ambiguous or
+the profile has no verified value. Never click the final application submit
+button.
 
 ## Phase 7 - Fill Review and Approval
 
