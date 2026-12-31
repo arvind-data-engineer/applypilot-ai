@@ -25,6 +25,9 @@ are planned but have not been implemented.
 The route shells for Applications, Approval Center, Analytics, and Settings do
 not represent implemented workflows.
 
+Recent maintenance: the jobs list now hides pagination when there are no
+results, and future-feature navigation shells use phase-neutral planned copy.
+
 ## Verification status and gaps
 
 The roadmap and setup notes record successful backend and frontend test runs,
@@ -47,15 +50,13 @@ on a machine with Docker Desktop to close the database verification gap.
 
 1. Run the documented checks on a Docker-enabled machine: Compose config,
    container startup and health, migration upgrade, and backend readiness.
-2. Fix the empty jobs list so it shows a useful empty state and does not report
-   page 0 of 0 with active pagination controls.
-3. Build Phase 5 answer generation with editable drafts and clear user review
+2. Build Phase 5 answer generation with editable drafts and clear user review
    before any answer is used in an application.
-4. Add authentication and authorization before exposing the app beyond the
+3. Add authentication and authorization before exposing the app beyond the
    local single-user setup.
-5. Add continuous integration for backend tests, frontend tests, type checks,
+4. Add continuous integration for backend tests, frontend tests, type checks,
    lint, and a production frontend build.
-6. Keep roadmap, setup, and placeholder-page copy aligned as phases are
+5. Keep roadmap and setup copy aligned as phases are
    completed.
 
 ## Scope and safety boundaries

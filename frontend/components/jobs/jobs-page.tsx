@@ -352,10 +352,10 @@ export function JobsPage() {
         </div>
       )}
 
-      {data ? (
+      {data && data.total > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500" data-testid="jobs-pagination-summary">
-            Page {data.pages === 0 ? 0 : data.page} of {data.pages} ({data.total} jobs)
+            Page {data.page} of {data.pages} ({data.total} jobs)
           </p>
           <div className="flex gap-2">
             <Button

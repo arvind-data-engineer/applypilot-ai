@@ -21,18 +21,18 @@ export function PhasePlaceholder({ title, description }: PhasePlaceholderProps) 
         <CardHeader>
           <div className="flex items-center justify-between gap-4">
             <CardTitle>Planned for a future phase</CardTitle>
-            <Badge variant="neutral">Not implemented in Phase 1</Badge>
+            <Badge variant="neutral">Planned</Badge>
           </div>
           <CardDescription>
-            This page is a navigation shell. Its features are outside the
-            Phase 1 foundation scope.
+            This page is a navigation shell for a feature that has not been
+            implemented yet.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-slate-600">
-            Phase 1 delivers the application shell, health checks, database
-            migrations, and local infrastructure. Business features arrive in
-            later phases.
+            This feature is planned for a later project phase. The available
+            profile, resume, job discovery, and job matching features are
+            ready to use from the navigation.
           </p>
         </CardContent>
       </Card>
