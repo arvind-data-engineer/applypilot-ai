@@ -1,6 +1,9 @@
 const statusNode = document.querySelector("#status");
 const suggestionsNode = document.querySelector("#suggestions");
 const formInfoNode = document.querySelector("#form-info");
+const profileChipNode = document.querySelector("#profile-chip");
+const profileNameNode = document.querySelector("#profile-name");
+const profileInitialNode = document.querySelector("#profile-initial");
 const historyTitleNode = document.querySelector("#answer-history-title");
 const historyListNode = document.querySelector("#answer-history-list");
 const fillButton = document.querySelector("#fill");
@@ -54,12 +57,17 @@ function loadProfile() {
     }
     if (!response?.ok) {
       profileData = null;
+      profileChipNode.hidden = true;
       setStatus(`${response?.error ?? "Could not load your profile."} Start the backend and check that your profile is set up.`, true);
       return;
     }
     profileData = response.data;
+    const displayName = profileData.profile.full_name?.trim() || "Your saved profile";
+    profileNameNode.textContent = displayName;
+    profileInitialNode.textContent = displayName.charAt(0).toLocaleUpperCase();
+    profileChipNode.hidden = false;
     renderAnswerHistory();
-    setStatus(`Profile loaded: ${profileData.profile.full_name || "your ApplyPilot profile"}. Scan an application page to get started.`);
+    setStatus(`Profile ready. Scan the application page when you’re ready.`);
   });
 }
 

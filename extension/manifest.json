@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ApplyPilot AI — Application Filler",
-  "version": "0.1.0",
-  "description": "Review and fill job application fields from your local ApplyPilot profile.",
+  "name": "ApplyPilot — Application Copilot",
+  "version": "0.2.0",
+  "description": "Review and fill job application fields from your ApplyPilot profile and saved answers.",
   "permissions": ["activeTab", "scripting", "sidePanel"],
   "host_permissions": ["http://127.0.0.1:8000/*"],
   "background": {

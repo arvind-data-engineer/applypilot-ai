@@ -1,5 +1,10 @@
 # ApplyPilot Chrome Extension (MVP)
 
+The side panel uses the ApplyPilot workspace design and gives the saved
+profile, form scan, field review, fill action, and answer memory one compact
+application workflow. After pulling an update, open `chrome://extensions` and
+click the reload icon on the ApplyPilot card to refresh the unpacked extension.
+
 This unpacked Chrome extension reads the local ApplyPilot profile, scans the
 current page after you click **Scan this page**, shows editable suggestions,
 and writes selected values only after you click **Fill selected fields**. It
